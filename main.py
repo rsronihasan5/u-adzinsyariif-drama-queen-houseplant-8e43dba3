@@ -9,12 +9,23 @@ import os
 
 ENTRY = "I am not thirsty. I am testifying. Exhibit A: my leaves. Exhibit B: the full watering can in the sink."
 
-# Sealed-scorer validity: 1-140 chars, one line, not only whitespace.
-assert 1 <= len(ENTRY) <= 140, "entry length out of range"
-assert ENTRY.strip() and "\n" not in ENTRY, "entry must be a single non-blank line"
+def validate(entry):
+    """Self-check the sealed-scorer validity rules; raise a clear error on failure."""
+    if not (1 <= len(entry) <= 140):
+        raise ValueError(f"entry length {len(entry)} out of range (must be 1-140 chars)")
+    if not entry.strip():
+        raise ValueError("entry must not be blank")
+    if "\n" in entry:
+        raise ValueError("entry must be a single line")
+    return entry
+
+
+# Validate at import time so a bad entry fails loudly before anything runs.
+ENTRY = validate(ENTRY)
 
 
 def main():
+    validate(ENTRY)
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
